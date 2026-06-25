@@ -1,0 +1,1456 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modern Football Hard Quiz</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f7faf7;
+      --muted: #b7c2b8;
+      --line: rgba(255,255,255,.16);
+      --panel: rgba(16, 22, 24, .82);
+      --panel-2: rgba(255,255,255,.08);
+      --grass: #155d43;
+      --grass-2: #0e3f34;
+      --gold: #f5c74f;
+      --scarlet: #e65757;
+      --blue: #5fb4ff;
+      --green: #4ee08f;
+      --shadow: 0 24px 70px rgba(0,0,0,.42);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(95,180,255,.18), transparent 28%),
+        radial-gradient(circle at 84% 8%, rgba(245,199,79,.16), transparent 26%),
+        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px),
+        repeating-linear-gradient(90deg, var(--grass), var(--grass) 86px, var(--grass-2) 86px, var(--grass-2) 172px);
+      background-size: auto, auto, 64px 64px, auto;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 26px;
+      pointer-events: none;
+      border: 2px solid rgba(255,255,255,.15);
+      border-radius: 18px;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.04);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      left: 50%;
+      top: 26px;
+      bottom: 26px;
+      width: 2px;
+      background: rgba(255,255,255,.12);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app {
+      width: min(1120px, calc(100% - 32px));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 38px 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 18px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .quiz,
+    .side {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .quiz {
+      min-height: 620px;
+      border-radius: 8px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .topbar,
+    .question-meta,
+    .result-meta,
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .ball {
+      width: 42px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, #111 0 14%, transparent 15%),
+        conic-gradient(from 18deg, #111 0 18deg, transparent 18deg 72deg, #111 72deg 108deg, transparent 108deg 162deg, #111 162deg 198deg, transparent 198deg 252deg, #111 252deg 288deg, transparent 288deg 342deg, #111 342deg 360deg),
+        radial-gradient(circle at 34% 28%, #fff, #dbe5df 72%);
+      border: 2px solid rgba(255,255,255,.58);
+      flex: 0 0 auto;
+    }
+
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(1.25rem, 2vw, 2rem);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: .94rem;
+    }
+
+    .pill {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      color: #ecf7ef;
+      font-weight: 700;
+    }
+
+    .sections {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .section-btn {
+      min-height: 46px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.08);
+      cursor: pointer;
+      font-weight: 800;
+      color: #eef8f1;
+      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+
+    .section-btn:hover,
+    .section-btn:focus-visible {
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,.42);
+      outline: none;
+    }
+
+    .section-btn.active {
+      background: rgba(245,199,79,.2);
+      border-color: rgba(245,199,79,.72);
+      color: #fff6da;
+    }
+
+    .progress-wrap {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .progress {
+      height: 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.24);
+      overflow: hidden;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green), var(--blue), var(--gold));
+      transition: width .28s ease;
+    }
+
+    .question-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px;
+      padding: 12px 0;
+    }
+
+    .question-meta {
+      justify-content: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.1);
+      color: #d9e6dd;
+      font-size: .82rem;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .tag.hard {
+      color: #ffebe1;
+      background: rgba(230,87,87,.18);
+    }
+
+    .question {
+      font-size: clamp(1.8rem, 4.3vw, 3.65rem);
+      line-height: 1.02;
+      letter-spacing: 0;
+      max-width: 12ch;
+    }
+
+    .answers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .answer {
+      min-height: 78px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.08);
+      border-radius: 8px;
+      padding: 15px 16px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+
+    .answer:hover:not(:disabled),
+    .answer:focus-visible {
+      transform: translateY(-2px);
+      border-color: rgba(255,255,255,.42);
+      background: rgba(255,255,255,.13);
+      outline: none;
+    }
+
+    .answer:disabled {
+      cursor: default;
+      opacity: .92;
+    }
+
+    .answer.correct {
+      border-color: rgba(78,224,143,.78);
+      background: rgba(78,224,143,.18);
+    }
+
+    .answer.wrong {
+      border-color: rgba(230,87,87,.7);
+      background: rgba(230,87,87,.16);
+    }
+
+    .key {
+      width: 28px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      font-size: .82rem;
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
+
+    .feedback {
+      min-height: 58px;
+      color: #e6f0e8;
+      border-left: 3px solid var(--gold);
+      padding: 8px 0 8px 14px;
+      display: flex;
+      align-items: center;
+    }
+
+    .ghost,
+    .primary {
+      min-height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      padding: 0 16px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .primary {
+      background: var(--gold);
+      color: #171916;
+      border-color: transparent;
+    }
+
+    .ghost {
+      background: rgba(255,255,255,.08);
+    }
+
+    .primary:disabled {
+      opacity: .45;
+      cursor: default;
+    }
+
+    .side {
+      border-radius: 8px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .scorebox {
+      min-height: 168px;
+      border-radius: 8px;
+      padding: 18px;
+      background:
+        linear-gradient(rgba(255,255,255,.09), rgba(255,255,255,.04)),
+        repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 8px, transparent 8px 16px);
+      border: 1px solid var(--line);
+      display: grid;
+      align-content: center;
+      gap: 8px;
+    }
+
+    .score {
+      font-size: 4.2rem;
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .score small {
+      color: var(--muted);
+      font-size: 1.35rem;
+    }
+
+    .tier-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .tier {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.06);
+    }
+
+    .tier.active {
+      border-color: rgba(245,199,79,.72);
+      background: rgba(245,199,79,.14);
+    }
+
+    .tier b,
+    .tier span {
+      font-size: .88rem;
+    }
+
+    .review {
+      display: none;
+      max-height: 230px;
+      overflow: auto;
+      padding-right: 4px;
+      gap: 8px;
+    }
+
+    .review.visible {
+      display: grid;
+    }
+
+    .review-item {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: .9rem;
+      color: #eaf3ec;
+    }
+
+    .review-item strong {
+      color: var(--gold);
+    }
+
+    .result {
+      display: none;
+      flex: 1;
+      align-content: center;
+      gap: 18px;
+    }
+
+    .result.visible {
+      display: grid;
+    }
+
+    .result h2 {
+      font-size: clamp(2.2rem, 7vw, 5rem);
+      line-height: .95;
+      letter-spacing: 0;
+      max-width: 10ch;
+    }
+
+    .result p {
+      max-width: 62ch;
+      color: #e2ebe4;
+      font-size: 1.06rem;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 900px) {
+      body::before,
+      body::after {
+        display: none;
+      }
+
+      .app {
+        grid-template-columns: 1fr;
+        align-items: start;
+        padding: 16px 0;
+      }
+
+      .quiz {
+        min-height: auto;
+        padding: 20px;
+      }
+
+      .question {
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .topbar,
+      .actions,
+      .result-meta {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .sections {
+        grid-template-columns: 1fr;
+      }
+
+      .pill,
+      .primary,
+      .ghost {
+        width: 100%;
+      }
+
+      .answers {
+        grid-template-columns: 1fr;
+      }
+
+      .answer {
+        min-height: 64px;
+      }
+
+      .question {
+        font-size: clamp(1.7rem, 9vw, 2.8rem);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="quiz" aria-live="polite">
+      <div class="topbar">
+        <div class="brand">
+          <div class="ball" aria-hidden="true"></div>
+          <div>
+            <h1>Modern Football Hard Quiz</h1>
+            <p class="subtitle" id="quizIntro">Twenty proper head-scratchers from 2010 to now.</p>
+          </div>
+        </div>
+        <div class="pill" id="streak">Streak 0</div>
+      </div>
+
+      <div class="sections" role="tablist" aria-label="Quiz sections">
+        <button class="section-btn active" type="button" data-mode="mixed">Normal football quiz</button>
+        <button class="section-btn" type="button" data-mode="worldCup">World Cup 1999-now</button>
+        <button class="section-btn" type="button" data-mode="championsLeague">Champions League 2004-now</button>
+        <button class="section-btn" type="button" data-mode="messi">Messi career</button>
+        <button class="section-btn" type="button" data-mode="ronaldo">Ronaldo career</button>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress" aria-label="Quiz progress"><span id="progress"></span></div>
+        <div class="pill" id="counter">1 / 20</div>
+      </div>
+
+      <div class="question-card" id="questionView">
+        <div class="question-meta">
+          <span class="tag hard">Hard</span>
+          <span class="tag" id="category">Champions League</span>
+          <span class="tag" id="year">2010s</span>
+        </div>
+        <h2 class="question" id="question">Question loading</h2>
+        <div class="answers" id="answers"></div>
+        <div class="feedback" id="feedback">Pick your answer.</div>
+      </div>
+
+      <div class="result" id="resultView">
+        <div class="result-meta">
+          <span class="pill" id="finalScore">0 / 20</span>
+          <span class="pill" id="finalPercent">0%</span>
+        </div>
+        <h2 id="tierTitle">Final whistle</h2>
+        <p id="tierCopy"></p>
+      </div>
+
+      <div class="actions">
+        <button class="ghost" id="restartBtn" type="button">Restart</button>
+        <button class="primary" id="nextBtn" type="button" disabled>Next</button>
+      </div>
+    </section>
+
+    <aside class="side" aria-label="Score and rating tiers">
+      <div class="scorebox">
+        <p class="subtitle">Current score</p>
+        <div class="score"><span id="score">0</span><small id="scoreTotal">/20</small></div>
+        <p id="scoreNote">No warm-up questions here.</p>
+      </div>
+
+      <div class="tier-list" id="tiers">
+        <div class="tier" data-min="100"><b>100%</b><span>Die-hard fan</span></div>
+        <div class="tier" data-min="90"><b>90-99%</b><span>Massive fan</span></div>
+        <div class="tier" data-min="75"><b>75-89%</b><span>Serious baller</span></div>
+        <div class="tier" data-min="60"><b>60-74%</b><span>Matchday regular</span></div>
+        <div class="tier" data-min="40"><b>40-59%</b><span>Highlights watcher</span></div>
+        <div class="tier" data-min="0"><b>0-39%</b><span>Pre-season form</span></div>
+      </div>
+
+      <div class="review" id="review"></div>
+    </aside>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        category: "Champions League",
+        era: "2010",
+        question: "Which player scored both Inter goals in the 2010 Champions League final?",
+        options: ["Diego Milito", "Samuel Eto'o", "Wesley Sneijder", "Goran Pandev"],
+        answer: "Diego Milito",
+        detail: "Milito scored in each half as Jose Mourinho's Inter beat Bayern Munich 2-0."
+      },
+      {
+        category: "World Cup",
+        era: "2010",
+        question: "Who won the Golden Ball at the 2010 FIFA World Cup?",
+        options: ["Diego Forlan", "Wesley Sneijder", "Andres Iniesta", "David Villa"],
+        answer: "Diego Forlan",
+        detail: "Forlan was named player of the tournament after Uruguay's run to fourth place."
+      },
+      {
+        category: "Premier League",
+        era: "2011-12",
+        question: "Before Aguero's title-winning goal in 2012, who had just scored for QPR to make it 2-1?",
+        options: ["Jamie Mackie", "Djibril Cisse", "Bobby Zamora", "Shaun Wright-Phillips"],
+        answer: "Jamie Mackie",
+        detail: "Mackie's header put QPR ahead before City's stoppage-time comeback."
+      },
+      {
+        category: "Euros",
+        era: "2012",
+        question: "Who scored Spain's fourth goal in the Euro 2012 final against Italy?",
+        options: ["Juan Mata", "Fernando Torres", "David Silva", "Cesc Fabregas"],
+        answer: "Juan Mata",
+        detail: "Mata came on late and finished Spain's 4-0 win."
+      },
+      {
+        category: "Bundesliga",
+        era: "2012-13",
+        question: "Which Borussia Dortmund player scored four goals against Real Madrid in the 2013 Champions League semi-final first leg?",
+        options: ["Robert Lewandowski", "Marco Reus", "Ilkay Gundogan", "Mario Gotze"],
+        answer: "Robert Lewandowski",
+        detail: "Lewandowski's four-goal night in Dortmund became one of the decade's great European performances."
+      },
+      {
+        category: "World Cup",
+        era: "2014",
+        question: "Who scored Germany's winner in the 2014 World Cup final?",
+        options: ["Mario Gotze", "Andre Schurrle", "Thomas Muller", "Miroslav Klose"],
+        answer: "Mario Gotze",
+        detail: "Gotze controlled Schurrle's cross and volleyed in during extra time."
+      },
+      {
+        category: "La Liga",
+        era: "2013-14",
+        question: "Which club broke Barcelona and Real Madrid's La Liga duopoly by winning the 2013-14 title?",
+        options: ["Atletico Madrid", "Valencia", "Sevilla", "Villarreal"],
+        answer: "Atletico Madrid",
+        detail: "Diego Simeone's Atletico sealed it with a draw at Camp Nou."
+      },
+      {
+        category: "Champions League",
+        era: "2015",
+        question: "Which Juventus player scored against Barcelona in the 2015 Champions League final?",
+        options: ["Alvaro Morata", "Carlos Tevez", "Paul Pogba", "Arturo Vidal"],
+        answer: "Alvaro Morata",
+        detail: "Morata equalised before Barcelona pulled away to win 3-1."
+      },
+      {
+        category: "Premier League",
+        era: "2015-16",
+        question: "Which Tottenham result confirmed Leicester City's Premier League title in 2016?",
+        options: ["2-2 draw at Chelsea", "1-1 draw at West Brom", "3-0 loss at Newcastle", "1-0 loss at West Ham"],
+        answer: "2-2 draw at Chelsea",
+        detail: "The Stamford Bridge draw, known for its chaos, mathematically crowned Leicester."
+      },
+      {
+        category: "Euros",
+        era: "2016",
+        question: "Who scored Portugal's extra-time winner in the Euro 2016 final?",
+        options: ["Eder", "Nani", "Ricardo Quaresma", "Joao Moutinho"],
+        answer: "Eder",
+        detail: "Eder's low strike beat France and gave Portugal their first major trophy."
+      },
+      {
+        category: "Champions League",
+        era: "2017",
+        question: "Which Real Madrid midfielder scored in the 2017 Champions League final against Juventus?",
+        options: ["Casemiro", "Toni Kroos", "Luka Modric", "Isco"],
+        answer: "Casemiro",
+        detail: "Casemiro's deflected strike put Madrid back in front in Cardiff."
+      },
+      {
+        category: "World Cup",
+        era: "2018",
+        question: "Who won the Golden Glove at the 2018 World Cup?",
+        options: ["Thibaut Courtois", "Hugo Lloris", "Danijel Subasic", "Jordan Pickford"],
+        answer: "Thibaut Courtois",
+        detail: "Courtois took the goalkeeper award as Belgium finished third."
+      },
+      {
+        category: "Champions League",
+        era: "2018-19",
+        question: "Who scored Liverpool's second goal in the 2019 Champions League final?",
+        options: ["Divock Origi", "Sadio Mane", "Mohamed Salah", "Georginio Wijnaldum"],
+        answer: "Divock Origi",
+        detail: "Origi sealed the 2-0 win over Tottenham in Madrid."
+      },
+      {
+        category: "Women's World Cup",
+        era: "2019",
+        question: "Who won the Golden Ball at the 2019 FIFA Women's World Cup?",
+        options: ["Megan Rapinoe", "Alex Morgan", "Lucy Bronze", "Amandine Henry"],
+        answer: "Megan Rapinoe",
+        detail: "Rapinoe also shared the tournament's top scoring mark."
+      },
+      {
+        category: "Champions League",
+        era: "2019-20",
+        question: "Which Bayern player scored the only goal of the 2020 Champions League final?",
+        options: ["Kingsley Coman", "Serge Gnabry", "Robert Lewandowski", "Thomas Muller"],
+        answer: "Kingsley Coman",
+        detail: "Coman, a former PSG player, headed Bayern past PSG in Lisbon."
+      },
+      {
+        category: "Euros",
+        era: "2020",
+        question: "Who saved Bukayo Saka's penalty in the Euro 2020 final shootout?",
+        options: ["Gianluigi Donnarumma", "Salvatore Sirigu", "Jordan Pickford", "Alex Meret"],
+        answer: "Gianluigi Donnarumma",
+        detail: "Donnarumma's save ended the shootout and won Italy the trophy."
+      },
+      {
+        category: "Africa Cup of Nations",
+        era: "2021",
+        question: "Which nation did Senegal beat on penalties to win AFCON 2021?",
+        options: ["Egypt", "Cameroon", "Burkina Faso", "Morocco"],
+        answer: "Egypt",
+        detail: "Senegal defeated Egypt in Yaounde after a goalless final."
+      },
+      {
+        category: "World Cup",
+        era: "2022",
+        question: "Who won the Young Player Award at the 2022 World Cup?",
+        options: ["Enzo Fernandez", "Jude Bellingham", "Josko Gvardiol", "Aurelien Tchouameni"],
+        answer: "Enzo Fernandez",
+        detail: "Fernandez was recognised after becoming a key part of Argentina's midfield."
+      },
+      {
+        category: "Champions League",
+        era: "2022-23",
+        question: "Who scored Manchester City's winner in the 2023 Champions League final?",
+        options: ["Rodri", "Ilkay Gundogan", "Bernardo Silva", "Kevin De Bruyne"],
+        answer: "Rodri",
+        detail: "Rodri's controlled finish against Inter completed City's treble."
+      },
+      {
+        category: "Ballon d'Or",
+        era: "2025",
+        question: "Who won the men's 2025 Ballon d'Or?",
+        options: ["Ousmane Dembele", "Lamine Yamal", "Vitinha", "Kylian Mbappe"],
+        answer: "Ousmane Dembele",
+        detail: "Dembele won after a huge 2024-25 season with PSG."
+      },
+      {
+        category: "Champions League",
+        era: "2020-21",
+        question: "Who scored Chelsea's winning goal in the 2021 Champions League final?",
+        options: ["Kai Havertz", "Mason Mount", "Timo Werner", "Christian Pulisic"],
+        answer: "Kai Havertz",
+        detail: "Havertz rounded Ederson after Mason Mount's pass against Manchester City."
+      },
+      {
+        category: "World Cup",
+        era: "2018",
+        question: "Who scored the own goal that opened the scoring in the 2018 World Cup final?",
+        options: ["Mario Mandzukic", "Ivan Perisic", "Domagoj Vida", "Dejan Lovren"],
+        answer: "Mario Mandzukic",
+        detail: "Mandzukic's own goal gave France the lead before Croatia fought back."
+      },
+      {
+        category: "Europa League",
+        era: "2020-21",
+        question: "Which club beat Manchester United in the 2021 Europa League final?",
+        options: ["Villarreal", "Sevilla", "Roma", "Ajax"],
+        answer: "Villarreal",
+        detail: "Villarreal won a marathon penalty shootout in Gdansk."
+      },
+      {
+        category: "Premier League",
+        era: "2017-18",
+        question: "How many Premier League points did Manchester City finish with in 2017-18?",
+        options: ["100", "98", "99", "97"],
+        answer: "100",
+        detail: "City became the Premier League's first 100-point team."
+      },
+      {
+        category: "La Liga",
+        era: "2011-12",
+        question: "How many La Liga points did Jose Mourinho's Real Madrid win in 2011-12?",
+        options: ["100", "96", "99", "102"],
+        answer: "100",
+        detail: "Madrid hit 100 points and 121 league goals that season."
+      },
+      {
+        category: "Euros",
+        era: "2024",
+        question: "Who scored Spain's winning goal in the Euro 2024 final?",
+        options: ["Mikel Oyarzabal", "Nico Williams", "Dani Olmo", "Lamine Yamal"],
+        answer: "Mikel Oyarzabal",
+        detail: "Oyarzabal scored late as Spain beat England 2-1."
+      },
+      {
+        category: "Women's Euros",
+        era: "2022",
+        question: "Who scored England's extra-time winner in the Women's Euro 2022 final?",
+        options: ["Chloe Kelly", "Ella Toone", "Alessia Russo", "Beth Mead"],
+        answer: "Chloe Kelly",
+        detail: "Kelly's goal against Germany won England the tournament at Wembley."
+      },
+      {
+        category: "Champions League",
+        era: "2021-22",
+        question: "Who scored Real Madrid's winning goal in the 2022 Champions League final?",
+        options: ["Vinicius Junior", "Karim Benzema", "Federico Valverde", "Rodrygo"],
+        answer: "Vinicius Junior",
+        detail: "Vinicius finished Valverde's cross-shot against Liverpool in Paris."
+      },
+      {
+        category: "Copa America",
+        era: "2021",
+        question: "Who scored Argentina's winning goal in the 2021 Copa America final?",
+        options: ["Angel Di Maria", "Lionel Messi", "Lautaro Martinez", "Rodrigo De Paul"],
+        answer: "Angel Di Maria",
+        detail: "Di Maria lobbed Ederson as Argentina beat Brazil at the Maracana."
+      },
+      {
+        category: "Serie A",
+        era: "2022-23",
+        question: "Which club won the 2022-23 Serie A title, ending a 33-year wait?",
+        options: ["Napoli", "AC Milan", "Inter Milan", "Roma"],
+        answer: "Napoli",
+        detail: "Napoli sealed their first league title since the Maradona era."
+      }
+    ];
+
+    const worldCupQuestions = [
+      {
+        category: "Women's World Cup",
+        era: "1999",
+        question: "Who scored the decisive penalty for the USA in the 1999 Women's World Cup final shootout?",
+        options: ["Brandi Chastain", "Mia Hamm", "Kristine Lilly", "Julie Foudy"],
+        answer: "Brandi Chastain",
+        detail: "Chastain converted the fifth USA penalty against China at the Rose Bowl."
+      },
+      {
+        category: "World Cup",
+        era: "2002",
+        question: "Who became the first goalkeeper to win the men's World Cup Golden Ball in 2002?",
+        options: ["Oliver Kahn", "Rustu Recber", "Fabien Barthez", "Marcos"],
+        answer: "Oliver Kahn",
+        detail: "Kahn won the Golden Ball despite Germany losing the final to Brazil."
+      },
+      {
+        category: "Women's World Cup",
+        era: "2003",
+        question: "Which player won the Golden Ball at the 2003 Women's World Cup?",
+        options: ["Birgit Prinz", "Marta", "Hanna Ljungberg", "Abby Wambach"],
+        answer: "Birgit Prinz",
+        detail: "Prinz led Germany to the title and was named player of the tournament."
+      },
+      {
+        category: "World Cup",
+        era: "2006",
+        question: "Who was named Golden Ball winner at the 2006 men's World Cup?",
+        options: ["Zinedine Zidane", "Fabio Cannavaro", "Andrea Pirlo", "Miroslav Klose"],
+        answer: "Zinedine Zidane",
+        detail: "Zidane received the tournament's player award after France reached the final."
+      },
+      {
+        category: "Women's World Cup",
+        era: "2007",
+        question: "Who won both the Golden Ball and Golden Boot at the 2007 Women's World Cup?",
+        options: ["Marta", "Birgit Prinz", "Cristiane", "Homare Sawa"],
+        answer: "Marta",
+        detail: "Marta was the standout player and top scorer in China 2007."
+      },
+      {
+        category: "World Cup",
+        era: "2010",
+        question: "Which country did Spain beat in the 2010 World Cup semi-final?",
+        options: ["Germany", "Uruguay", "Netherlands", "Paraguay"],
+        answer: "Germany",
+        detail: "Carles Puyol's header sent Spain past Germany and into the final."
+      },
+      {
+        category: "Women's World Cup",
+        era: "2011",
+        question: "Which player scored Japan's late extra-time equaliser in the 2011 Women's World Cup final?",
+        options: ["Homare Sawa", "Aya Miyama", "Yuki Nagasato", "Mana Iwabuchi"],
+        answer: "Homare Sawa",
+        detail: "Sawa's clever finish forced penalties against the USA."
+      },
+      {
+        category: "World Cup",
+        era: "2014",
+        question: "Who won the Golden Boot at the 2014 men's World Cup?",
+        options: ["James Rodriguez", "Thomas Muller", "Neymar", "Lionel Messi"],
+        answer: "James Rodriguez",
+        detail: "James scored six goals for Colombia."
+      },
+      {
+        category: "Women's World Cup",
+        era: "2015",
+        question: "Who scored a hat-trick in the 2015 Women's World Cup final?",
+        options: ["Carli Lloyd", "Alex Morgan", "Tobin Heath", "Megan Rapinoe"],
+        answer: "Carli Lloyd",
+        detail: "Lloyd's first-half hat-trick powered the USA past Japan."
+      },
+      {
+        category: "World Cup",
+        era: "2018",
+        question: "Who won the Golden Glove at the 2018 men's World Cup?",
+        options: ["Thibaut Courtois", "Hugo Lloris", "Danijel Subasic", "Jordan Pickford"],
+        answer: "Thibaut Courtois",
+        detail: "Courtois took the goalkeeper award as Belgium finished third."
+      },
+      {
+        category: "Women's World Cup",
+        era: "2019",
+        question: "Who scored the USA's second goal in the 2019 Women's World Cup final?",
+        options: ["Rose Lavelle", "Megan Rapinoe", "Tobin Heath", "Christen Press"],
+        answer: "Rose Lavelle",
+        detail: "Lavelle's run and finish sealed a 2-0 win over the Netherlands."
+      },
+      {
+        category: "World Cup",
+        era: "2022",
+        question: "Which Argentina player won the 2022 World Cup Young Player Award?",
+        options: ["Enzo Fernandez", "Julian Alvarez", "Alexis Mac Allister", "Thiago Almada"],
+        answer: "Enzo Fernandez",
+        detail: "Fernandez became a key starter during Argentina's title run."
+      },
+      {
+        category: "Women's World Cup",
+        era: "2023",
+        question: "Who scored Spain's winning goal in the 2023 Women's World Cup final?",
+        options: ["Olga Carmona", "Aitana Bonmati", "Jennifer Hermoso", "Mariona Caldentey"],
+        answer: "Olga Carmona",
+        detail: "Carmona scored the only goal against England in Sydney."
+      }
+    ];
+
+    const championsLeagueQuestions = [
+      {
+        category: "Champions League",
+        era: "2003-04",
+        question: "Who scored Porto's opening goal in the 2004 Champions League final?",
+        options: ["Carlos Alberto", "Deco", "Dmitri Alenichev", "Derlei"],
+        answer: "Carlos Alberto",
+        detail: "Carlos Alberto started Porto's 3-0 win over Monaco."
+      },
+      {
+        category: "Champions League",
+        era: "2004-05",
+        question: "Who scored Liverpool's equaliser to make it 3-3 in the 2005 final?",
+        options: ["Xabi Alonso", "Steven Gerrard", "Vladimir Smicer", "Djibril Cisse"],
+        answer: "Xabi Alonso",
+        detail: "Alonso scored after Dida saved his penalty."
+      },
+      {
+        category: "Champions League",
+        era: "2005-06",
+        question: "Who scored Arsenal's goal in the 2006 Champions League final?",
+        options: ["Sol Campbell", "Thierry Henry", "Freddie Ljungberg", "Robert Pires"],
+        answer: "Sol Campbell",
+        detail: "Campbell headed Arsenal ahead before Barcelona's comeback."
+      },
+      {
+        category: "Champions League",
+        era: "2007-08",
+        question: "Which Chelsea player had the decisive penalty saved in the 2008 final shootout?",
+        options: ["Nicolas Anelka", "John Terry", "Frank Lampard", "Ashley Cole"],
+        answer: "Nicolas Anelka",
+        detail: "Van der Sar saved Anelka's penalty after Terry had already slipped earlier."
+      },
+      {
+        category: "Champions League",
+        era: "2011-12",
+        question: "Who headed Chelsea level against Bayern Munich in the 2012 final?",
+        options: ["Didier Drogba", "Gary Cahill", "Fernando Torres", "Branislav Ivanovic"],
+        answer: "Didier Drogba",
+        detail: "Drogba equalised in the 88th minute and later scored the winning penalty."
+      },
+      {
+        category: "Champions League",
+        era: "2013-14",
+        question: "Who scored Real Madrid's stoppage-time equaliser in the 2014 final?",
+        options: ["Sergio Ramos", "Gareth Bale", "Marcelo", "Cristiano Ronaldo"],
+        answer: "Sergio Ramos",
+        detail: "Ramos made it 1-1 in the 93rd minute against Atletico Madrid."
+      },
+      {
+        category: "Champions League",
+        era: "2015-16",
+        question: "Who missed Atletico Madrid's penalty before Cristiano Ronaldo won the 2016 final shootout?",
+        options: ["Juanfran", "Antoine Griezmann", "Saul Niguez", "Koke"],
+        answer: "Juanfran",
+        detail: "Juanfran struck the post, leaving Ronaldo to convert the decisive kick."
+      },
+      {
+        category: "Champions League",
+        era: "2018-19",
+        question: "Who scored Liverpool's second goal in the 2019 final?",
+        options: ["Divock Origi", "Sadio Mane", "Mohamed Salah", "Georginio Wijnaldum"],
+        answer: "Divock Origi",
+        detail: "Origi sealed Liverpool's 2-0 win over Tottenham."
+      },
+      {
+        category: "Champions League",
+        era: "2019-20",
+        question: "Which Bayern player scored the only goal of the 2020 final?",
+        options: ["Kingsley Coman", "Serge Gnabry", "Robert Lewandowski", "Joshua Kimmich"],
+        answer: "Kingsley Coman",
+        detail: "Coman headed Bayern past his former club PSG."
+      },
+      {
+        category: "Champions League",
+        era: "2020-21",
+        question: "Who scored Chelsea's winner in the 2021 Champions League final?",
+        options: ["Kai Havertz", "Mason Mount", "Christian Pulisic", "Timo Werner"],
+        answer: "Kai Havertz",
+        detail: "Havertz rounded Ederson after Mason Mount's pass."
+      },
+      {
+        category: "Champions League",
+        era: "2022-23",
+        question: "Who scored Manchester City's winner in the 2023 final?",
+        options: ["Rodri", "Ilkay Gundogan", "Bernardo Silva", "Kevin De Bruyne"],
+        answer: "Rodri",
+        detail: "Rodri's finish against Inter completed City's treble."
+      },
+      {
+        category: "Champions League",
+        era: "2024-25",
+        question: "Which club did PSG beat 5-0 in the 2025 Champions League final?",
+        options: ["Inter Milan", "Real Madrid", "Bayern Munich", "Arsenal"],
+        answer: "Inter Milan",
+        detail: "PSG won their first Champions League with a 5-0 final victory."
+      },
+      {
+        category: "Champions League",
+        era: "2025-26",
+        question: "Who did PSG beat on penalties in the 2026 Champions League final?",
+        options: ["Arsenal", "Bayern Munich", "Liverpool", "Atletico Madrid"],
+        answer: "Arsenal",
+        detail: "PSG retained the trophy after a 1-1 draw and a 4-3 shootout win."
+      }
+    ];
+
+    const messiQuestions = [
+      {
+        category: "Messi Career",
+        era: "Barcelona",
+        question: "Which club did Lionel Messi score his first official Barcelona senior goal against?",
+        options: ["Albacete", "Real Betis", "Osasuna", "Racing Santander"],
+        answer: "Albacete",
+        detail: "Messi scored against Albacete in 2005, assisted by Ronaldinho."
+      },
+      {
+        category: "Messi Career",
+        era: "2008-09",
+        question: "Which manager moved Messi into a more central false-nine role at Barcelona?",
+        options: ["Pep Guardiola", "Frank Rijkaard", "Luis Enrique", "Tito Vilanova"],
+        answer: "Pep Guardiola",
+        detail: "Guardiola's use of Messi centrally became a defining part of Barcelona's peak."
+      },
+      {
+        category: "Messi Career",
+        era: "2011",
+        question: "Who did Barcelona beat in the 2011 Champions League final, with Messi scoring from outside the box?",
+        options: ["Manchester United", "Chelsea", "Bayern Munich", "Inter Milan"],
+        answer: "Manchester United",
+        detail: "Messi scored Barcelona's second goal in the 3-1 win at Wembley."
+      },
+      {
+        category: "Messi Career",
+        era: "2012",
+        question: "How many goals did Messi score in the 2012 calendar year?",
+        options: ["91", "86", "73", "101"],
+        answer: "91",
+        detail: "His 91-goal calendar year remains one of football's wildest scoring records."
+      },
+      {
+        category: "Messi Career",
+        era: "Argentina",
+        question: "Which major international trophy did Messi win with Argentina in 2021?",
+        options: ["Copa America", "World Cup", "Finalissima", "Olympic gold"],
+        answer: "Copa America",
+        detail: "Argentina beat Brazil at the Maracana to win the 2021 Copa America."
+      },
+      {
+        category: "Messi Career",
+        era: "PSG",
+        question: "Which club did Messi join after leaving Barcelona in 2021?",
+        options: ["Paris Saint-Germain", "Manchester City", "Inter Miami", "Newell's Old Boys"],
+        answer: "Paris Saint-Germain",
+        detail: "Messi spent two seasons at PSG before moving to Inter Miami."
+      },
+      {
+        category: "Messi Career",
+        era: "World Cup",
+        question: "Who did Argentina beat in the 2022 World Cup final?",
+        options: ["France", "Croatia", "Netherlands", "Brazil"],
+        answer: "France",
+        detail: "Argentina beat France on penalties after a 3-3 draw."
+      },
+      {
+        category: "Messi Career",
+        era: "World Cup",
+        question: "Which individual award did Messi win at the 2022 World Cup?",
+        options: ["Golden Ball", "Golden Boot", "Golden Glove", "Young Player Award"],
+        answer: "Golden Ball",
+        detail: "Messi was named the tournament's best player in Qatar."
+      },
+      {
+        category: "Messi Career",
+        era: "Inter Miami",
+        question: "Which trophy did Messi win first with Inter Miami?",
+        options: ["Leagues Cup", "MLS Cup", "U.S. Open Cup", "Supporters' Shield"],
+        answer: "Leagues Cup",
+        detail: "Inter Miami won the 2023 Leagues Cup shortly after Messi arrived."
+      },
+      {
+        category: "Messi Career",
+        era: "Ballon d'Or",
+        question: "How many Ballon d'Or awards had Messi won by the end of 2023?",
+        options: ["8", "7", "6", "9"],
+        answer: "8",
+        detail: "His eighth Ballon d'Or followed Argentina's 2022 World Cup win."
+      }
+    ];
+
+    const ronaldoQuestions = [
+      {
+        category: "Ronaldo Career",
+        era: "Manchester United",
+        question: "Against which club did Ronaldo score his first Manchester United hat-trick?",
+        options: ["Newcastle United", "Bolton Wanderers", "Aston Villa", "Portsmouth"],
+        answer: "Newcastle United",
+        detail: "His first United hat-trick came in a 6-0 Premier League win over Newcastle in 2008."
+      },
+      {
+        category: "Ronaldo Career",
+        era: "2007-08",
+        question: "Which team knocked out by Manchester United in the 2008 Champions League semi-final saw Ronaldo miss a first-leg penalty?",
+        options: ["Barcelona", "Roma", "Lyon", "AC Milan"],
+        answer: "Barcelona",
+        detail: "Paul Scholes scored the winner, but Ronaldo had missed a penalty in the first leg at Camp Nou."
+      },
+      {
+        category: "Ronaldo Career",
+        era: "Real Madrid",
+        question: "Who assisted Ronaldo's first official Real Madrid goal?",
+        options: ["Kaka", "Karim Benzema", "Raul", "Xabi Alonso"],
+        answer: "Kaka",
+        detail: "Kaka won the penalty that Ronaldo converted on his competitive Madrid debut."
+      },
+      {
+        category: "Ronaldo Career",
+        era: "La Decima",
+        question: "How many goals did Ronaldo score in the 2013-14 Champions League season?",
+        options: ["17", "15", "16", "18"],
+        answer: "17",
+        detail: "His 17 goals set a single-season Champions League record."
+      },
+      {
+        category: "Ronaldo Career",
+        era: "Portugal",
+        question: "Which nation did Ronaldo score a hat-trick against at the 2018 World Cup?",
+        options: ["Spain", "Morocco", "Iran", "Uruguay"],
+        answer: "Spain",
+        detail: "His free-kick completed a 3-3 draw with Spain in Sochi."
+      },
+      {
+        category: "Ronaldo Career",
+        era: "Juventus",
+        question: "Which club did Ronaldo score a Champions League hat-trick against to overturn a 2-0 first-leg deficit for Juventus?",
+        options: ["Atletico Madrid", "Ajax", "Lyon", "Porto"],
+        answer: "Atletico Madrid",
+        detail: "His hat-trick sent Juventus through in the 2018-19 round of 16."
+      },
+      {
+        category: "Ronaldo Career",
+        era: "Al Nassr",
+        question: "Which club did Ronaldo score against in the 2023 Arab Club Champions Cup final?",
+        options: ["Al Hilal", "Al Ittihad", "Al Shabab", "Al Ahli"],
+        answer: "Al Hilal",
+        detail: "Ronaldo scored twice against Al Hilal as Al Nassr won the final."
+      }
+    ];
+
+    const quizSets = {
+      mixed: {
+        intro: "Twenty proper head-scratchers from 2010 to now, drawn from a bigger question bank.",
+        questions,
+        roundSize: 20
+      },
+      worldCup: {
+        intro: "World Cup-only questions from 1999 to the latest completed senior tournament.",
+        questions: worldCupQuestions
+      },
+      championsLeague: {
+        intro: "Champions League-only questions from 2004 through the latest completed final.",
+        questions: championsLeagueQuestions
+      },
+      messi: {
+        intro: "Ten intermediate questions on Lionel Messi's playing career.",
+        questions: messiQuestions
+      },
+      ronaldo: {
+        intro: "Ten intermediate questions on Cristiano Ronaldo's playing career.",
+        questions: ronaldoQuestions
+      }
+    };
+
+    const state = {
+      mode: "mixed",
+      index: 0,
+      score: 0,
+      streak: 0,
+      answered: false,
+      picks: [],
+      roundQuestions: null,
+      previousRoundIds: {}
+    };
+
+    const questionView = document.querySelector("#questionView");
+    const resultView = document.querySelector("#resultView");
+    const questionEl = document.querySelector("#question");
+    const answersEl = document.querySelector("#answers");
+    const feedbackEl = document.querySelector("#feedback");
+    const categoryEl = document.querySelector("#category");
+    const yearEl = document.querySelector("#year");
+    const counterEl = document.querySelector("#counter");
+    const progressEl = document.querySelector("#progress");
+    const scoreEl = document.querySelector("#score");
+    const scoreTotalEl = document.querySelector("#scoreTotal");
+    const scoreNoteEl = document.querySelector("#scoreNote");
+    const quizIntroEl = document.querySelector("#quizIntro");
+    const sectionButtons = document.querySelectorAll(".section-btn");
+    const nextBtn = document.querySelector("#nextBtn");
+    const restartBtn = document.querySelector("#restartBtn");
+    const streakEl = document.querySelector("#streak");
+    const reviewEl = document.querySelector("#review");
+    const tierTitleEl = document.querySelector("#tierTitle");
+    const tierCopyEl = document.querySelector("#tierCopy");
+    const finalScoreEl = document.querySelector("#finalScore");
+    const finalPercentEl = document.querySelector("#finalPercent");
+
+    function getTier(percent) {
+      if (percent === 100) {
+        if (state.mode === "messi") {
+          return {
+            title: "GOAT accomplishment",
+            copy: "Perfect Messi score. You know the Barcelona years, Argentina arc, PSG move, and Miami chapter."
+          };
+        }
+        if (state.mode === "ronaldo") {
+          return {
+            title: "CR7 GOAT accomplishment",
+            copy: "Perfect Ronaldo score. Sporting, United, Madrid, Juventus, Portugal, Al Nassr: all locked in."
+          };
+        }
+        return {
+          title: "Die-hard fan",
+          copy: "Perfect score. That is the kind of ball knowledge that makes group chats go very quiet."
+        };
+      }
+      if (percent >= 90) {
+        return {
+          title: "Massive fan",
+          copy: "Elite result. You missed almost nothing, and these were not friendly questions."
+        };
+      }
+      if (percent >= 75) {
+        return {
+          title: "Serious baller",
+          copy: "Strong showing. You know the big moments and plenty of the details around them."
+        };
+      }
+      if (percent >= 60) {
+        return {
+          title: "Matchday regular",
+          copy: "Respectable. You have the timeline, but the trickier tournament details caught you."
+        };
+      }
+      if (percent >= 40) {
+        return {
+          title: "Highlights watcher",
+          copy: "You have flashes of quality. The archive footage needs another run."
+        };
+      }
+      return {
+        title: "Pre-season form",
+        copy: "Rough one, but at least there is no relegation in quiz football."
+      };
+    }
+
+    function shuffle(items) {
+      const shuffled = [...items];
+      for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+      }
+      return shuffled;
+    }
+
+    function sameQuestionSet(first, second) {
+      if (!first || !second || first.length !== second.length) return false;
+      const firstIds = first.map((question) => question.question).sort();
+      const secondIds = second.map((question) => question.question).sort();
+      return firstIds.every((id, index) => id === secondIds[index]);
+    }
+
+    function buildRoundQuestions() {
+      const activeSet = quizSets[state.mode];
+      const roundSize = activeSet.roundSize || activeSet.questions.length;
+      let picked = [];
+      for (let attempt = 0; attempt < 20; attempt += 1) {
+        picked = shuffle(activeSet.questions).slice(0, roundSize);
+        if (activeSet.questions.length <= roundSize || !sameQuestionSet(picked, state.previousRoundIds[state.mode])) {
+          break;
+        }
+      }
+      state.previousRoundIds[state.mode] = picked;
+      return picked.map((question) => ({
+        ...question,
+        options: shuffle(question.options)
+      }));
+    }
+
+    function activeQuestions() {
+      if (!state.roundQuestions) {
+        state.roundQuestions = buildRoundQuestions();
+      }
+      return state.roundQuestions;
+    }
+
+    function updateSectionUi() {
+      const activeSet = quizSets[state.mode];
+      quizIntroEl.textContent = activeSet.intro;
+      scoreTotalEl.textContent = `/${activeSet.roundSize || activeSet.questions.length}`;
+      sectionButtons.forEach((button) => {
+        button.classList.toggle("active", button.dataset.mode === state.mode);
+      });
+    }
+
+    function updateScoreNote() {
+      const total = activeQuestions().length;
+      const percent = Math.round((state.score / total) * 100);
+      scoreNoteEl.textContent = getTier(percent).title;
+      document.querySelectorAll(".tier").forEach((tier) => {
+        const min = Number(tier.dataset.min);
+        const nextMin = tier.previousElementSibling ? Number(tier.previousElementSibling.dataset.min) : 101;
+        tier.classList.toggle("active", percent >= min && percent < nextMin);
+      });
+    }
+
+    function renderQuestion() {
+      const questions = activeQuestions();
+      const item = questions[state.index];
+      state.answered = false;
+      updateSectionUi();
+      questionView.style.display = "flex";
+      resultView.classList.remove("visible");
+      nextBtn.textContent = state.index === questions.length - 1 ? "See result" : "Next";
+      nextBtn.disabled = true;
+      feedbackEl.textContent = "Pick your answer.";
+      categoryEl.textContent = item.category;
+      yearEl.textContent = item.era;
+      questionEl.textContent = item.question;
+      counterEl.textContent = `${state.index + 1} / ${questions.length}`;
+      progressEl.style.width = `${(state.index / questions.length) * 100}%`;
+      streakEl.textContent = `Streak ${state.streak}`;
+
+      answersEl.innerHTML = "";
+      item.options.forEach((option, optionIndex) => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        button.type = "button";
+        button.innerHTML = `<span>${option}</span><span class="key">${String.fromCharCode(65 + optionIndex)}</span>`;
+        button.addEventListener("click", () => chooseAnswer(option, button));
+        answersEl.appendChild(button);
+      });
+    }
+
+    function chooseAnswer(option, button) {
+      if (state.answered) return;
+      const questions = activeQuestions();
+      const item = questions[state.index];
+      const correct = option === item.answer;
+      state.answered = true;
+      state.score += correct ? 1 : 0;
+      state.streak = correct ? state.streak + 1 : 0;
+      state.picks.push({ question: item.question, picked: option, answer: item.answer, correct });
+
+      document.querySelectorAll(".answer").forEach((answerButton) => {
+        const text = answerButton.querySelector("span").textContent;
+        answerButton.disabled = true;
+        if (text === item.answer) answerButton.classList.add("correct");
+      });
+      if (!correct) button.classList.add("wrong");
+
+      scoreEl.textContent = state.score;
+      streakEl.textContent = `Streak ${state.streak}`;
+      updateScoreNote();
+      feedbackEl.textContent = correct ? `Correct. ${item.detail}` : `Not quite. ${item.detail}`;
+      nextBtn.disabled = false;
+      progressEl.style.width = `${((state.index + 1) / questions.length) * 100}%`;
+    }
+
+    function showResult() {
+      const questions = activeQuestions();
+      const percent = Math.round((state.score / questions.length) * 100);
+      const tier = getTier(percent);
+      questionView.style.display = "none";
+      resultView.classList.add("visible");
+      nextBtn.disabled = true;
+      nextBtn.textContent = "Finished";
+      counterEl.textContent = "Full time";
+      progressEl.style.width = "100%";
+      finalScoreEl.textContent = `${state.score} / ${questions.length}`;
+      finalPercentEl.textContent = `${percent}%`;
+      tierTitleEl.textContent = tier.title;
+      tierCopyEl.textContent = tier.copy;
+      reviewEl.classList.add("visible");
+      reviewEl.innerHTML = state.picks.map((pick, index) => `
+        <div class="review-item">
+          <strong>${index + 1}. ${pick.correct ? "Won" : "Lost"}</strong><br>
+          ${pick.question}<br>
+          Your answer: ${pick.picked}<br>
+          Correct: ${pick.answer}
+        </div>
+      `).join("");
+    }
+
+    function restart() {
+      state.index = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.answered = false;
+      state.picks = [];
+      state.roundQuestions = buildRoundQuestions();
+      scoreEl.textContent = "0";
+      reviewEl.classList.remove("visible");
+      reviewEl.innerHTML = "";
+      updateScoreNote();
+      renderQuestion();
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (!state.answered) return;
+      const questions = activeQuestions();
+      if (state.index === questions.length - 1) {
+        showResult();
+      } else {
+        state.index += 1;
+        renderQuestion();
+      }
+    });
+
+    restartBtn.addEventListener("click", restart);
+
+    sectionButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        state.mode = button.dataset.mode;
+        restart();
+      });
+    });
+
+    updateSectionUi();
+    updateScoreNote();
+    renderQuestion();
+  </script>
+</body>
+</html>
